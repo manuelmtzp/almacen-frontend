@@ -17,8 +17,51 @@
         <div class="actions">
             <button class="button primary" id="save-client" type="submit">Guardar cliente</button>
             <button class="button" id="cancel-client-edit" type="button" hidden>Cancelar edición</button>
+            <button class="button" id="manage-client-addresses" type="button" hidden>Editar direcciones</button>
         </div>
     </form>
+</section>
+<section class="card" id="address-editor" hidden>
+    <h2 id="address-editor-title">Direcciones del cliente</h2>
+    <p class="muted">Usa P para la principal. Cada código debe ser único para ese cliente; para cambiar la principal, cambia primero el código de la dirección actual.</p>
+    <form id="address-form">
+        <input id="address-id" type="hidden">
+        <div class="form-grid">
+            <label for="address-street">Calle
+                <input id="address-street" maxlength="100" required>
+            </label>
+            <label for="address-number">Número
+                <input id="address-number" maxlength="50" required>
+            </label>
+            <label for="address-neighborhood">Colonia
+                <input id="address-neighborhood" maxlength="100" required>
+            </label>
+            <label for="address-city">Ciudad
+                <input id="address-city" maxlength="100" required>
+            </label>
+            <label for="address-state">Estado
+                <input id="address-state" maxlength="100" required>
+            </label>
+            <label for="address-country">País
+                <input id="address-country" maxlength="80" required>
+            </label>
+            <label for="address-principal">Código principal
+                <input id="address-principal" maxlength="1" minlength="1" required>
+            </label>
+        </div>
+        <div class="actions">
+            <button class="button primary" id="save-address" type="submit">Guardar dirección</button>
+            <button class="button" id="cancel-address-edit" type="button" hidden>Cancelar edición</button>
+        </div>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Calle</th><th>Número</th><th>Colonia</th><th>Ciudad</th><th>Estado</th><th>País</th><th>Código</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="addresses-table"></tbody>
+        </table>
+    </div>
 </section>
 <section class="card">
     <div class="toolbar">

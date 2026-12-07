@@ -22,3 +22,5 @@ Cada seccion vive en su propio fragmento HTML dentro de `pages/`; los modulos `j
 El inicio de sesion usa cookies de sesion HttpOnly y proteccion CSRF; no guarda contrasenas ni tokens en el navegador. Para usar otro backend, actualiza `apiBaseUrl` y `authBaseUrl` en `config.js`. El backend debe permitir el origen del frontend en `app.cors.allowed-origins`.
 
 Los usuarios autenticados pueden consultar, insertar, actualizar y eliminar registros de productos, clientes y movimientos. Las operaciones de escritura requieren CSRF. Registrar, actualizar o eliminar movimientos ajusta el stock. El backend debe estar iniciado y las contrasenas existentes de `usuarios.pclave` deben migrarse a BCrypt antes de permitir el inicio de sesion.
+
+Al editar un cliente, el boton **Editar direcciones** permite crear, actualizar o eliminar sus direcciones y asignarles un codigo de un caracter. El codigo `P` identifica la principal; no se reemplaza automaticamente una principal existente.
