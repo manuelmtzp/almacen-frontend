@@ -1,0 +1,36 @@
+<section class="card">
+    <h2 id="client-form-title">Nuevo cliente</h2>
+    <form id="client-form">
+        <input id="client-id" type="hidden">
+        <div class="form-grid">
+            <label for="client-name">Nombre
+                <input id="client-name" maxlength="200" required>
+            </label>
+            <label for="client-alias">Alias
+                <input id="client-alias" maxlength="50" required>
+            </label>
+            <label for="client-rfc">RFC
+                <input id="client-rfc" maxlength="17" required>
+            </label>
+        </div>
+        <p class="muted">Editar el cliente conserva las direcciones asociadas.</p>
+        <div class="actions">
+            <button class="button primary" id="save-client" type="submit">Guardar cliente</button>
+            <button class="button" id="cancel-client-edit" type="button" hidden>Cancelar edición</button>
+        </div>
+    </form>
+</section>
+<section class="card">
+    <div class="toolbar">
+        <h2>Clientes registrados</h2>
+        <button class="button" id="refresh-clients" type="button">Actualizar lista</button>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Nombre</th><th>Alias</th><th>RFC</th><th>Direcciones</th><th>Alta</th><th>Activo</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="clients-table"></tbody>
+        </table>
+    </div>
+</section>

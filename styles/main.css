@@ -1,0 +1,120 @@
+:root {
+    color-scheme: light;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: #172033;
+    background: #f3f6fb;
+    font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+.site-header {
+    padding: 24px max(24px, calc((100% - 1180px) / 2));
+    color: white;
+    background: #173b69;
+}
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+.site-header h1 { margin: 0; font-size: 1.65rem; }
+.site-header p { margin: 7px 0 0; color: #d7e5f7; }
+.account-menu { display: flex; align-items: center; gap: 10px; }
+
+main { width: min(1180px, calc(100% - 32px)); margin: 24px auto 48px; }
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #d5deea;
+}
+.tab {
+    padding: 11px 16px;
+    border-bottom: 3px solid transparent;
+    color: #526179;
+    background: transparent;
+    font-weight: 650;
+    text-decoration: none;
+}
+.tab[aria-current="page"] { color: #174b84; border-bottom-color: #2874bd; }
+
+.card {
+    margin-bottom: 18px;
+    padding: 20px;
+    border: 1px solid #e1e7f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 12px #2036530a;
+}
+.card h2 { margin: 0 0 16px; font-size: 1.1rem; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.toolbar h2 { margin: 0; }
+.toolbar label { min-width: 210px; }
+.movement-tools { display: flex; align-items: end; gap: 10px; }
+label { display: grid; gap: 6px; color: #46536a; font-size: .88rem; font-weight: 600; }
+input, select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    color: #172033;
+    background: white;
+}
+input:focus, select:focus { outline: 3px solid #b9d8fa; border-color: #2874bd; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.button {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    color: #25334a;
+    background: white;
+    font-weight: 650;
+    text-decoration: none;
+}
+.button.primary { border-color: #1c5f9e; color: white; background: #1c5f9e; }
+.button.danger { border-color: #b94a48; color: #a83232; }
+.button-light { border-color: #b9c9dc; color: #173b69; background: white; }
+.button.small { min-height: 31px; padding: 5px 9px; font-size: .82rem; }
+.button:disabled { cursor: wait; opacity: .65; }
+.actions-cell { white-space: nowrap; }
+.actions-cell .button { margin-right: 5px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 11px 10px; border-bottom: 1px solid #edf0f5; vertical-align: middle; }
+th { color: #66738a; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+td { font-size: .9rem; }
+.empty { padding: 24px 10px; color: #6b778b; text-align: center; }
+.notice { display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 8px; }
+.notice.error { display: block; color: #8d2424; background: #fff0f0; }
+.notice.success { display: block; color: #17613c; background: #eaf8f0; }
+.muted { color: #d7e5f7; font-size: .9rem; }
+main .muted { color: #768197; font-size: .84rem; }
+.badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.badge.ENTRADA { color: #17613c; background: #e7f6ed; }
+.badge.SALIDA { color: #a04425; background: #fff0e8; }
+
+@media (max-width: 760px) {
+    .header-content { align-items: flex-start; flex-direction: column; }
+    .account-menu { align-self: stretch; justify-content: flex-end; }
+    .toolbar { align-items: flex-start; flex-direction: column; }
+    .toolbar label { width: 100%; }
+    .movement-tools { align-items: stretch; flex-direction: column; width: 100%; }
+}
+@media (max-width: 500px) {
+    .site-header { padding: 22px 18px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .card { padding: 15px; }
+}

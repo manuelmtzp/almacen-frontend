@@ -1,0 +1,47 @@
+<section class="card">
+    <h2 id="movement-form-title">Registrar movimiento</h2>
+    <form id="movement-form">
+        <input id="movement-id" type="hidden">
+        <div class="form-grid">
+            <label for="movement-product">Producto
+                <select id="movement-product" required></select>
+            </label>
+            <label for="movement-type">Tipo
+                <select id="movement-type" required>
+                    <option value="ENTRADA">Entrada</option>
+                    <option value="SALIDA">Salida</option>
+                </select>
+            </label>
+            <label for="movement-quantity">Cantidad
+                <input id="movement-quantity" type="number" min="1" step="1" required>
+            </label>
+            <label for="movement-reason">Motivo
+                <input id="movement-reason" maxlength="255">
+            </label>
+        </div>
+        <p class="muted">Al registrar o actualizar un movimiento, el stock se ajusta automáticamente.</p>
+        <div class="actions">
+            <button class="button primary" id="save-movement" type="submit">Guardar movimiento</button>
+            <button class="button" id="cancel-movement-edit" type="button" hidden>Cancelar edición</button>
+        </div>
+    </form>
+</section>
+<section class="card">
+    <div class="toolbar movement-toolbar">
+        <h2>Movimientos registrados</h2>
+        <div class="movement-tools">
+            <label>Filtrar por producto
+                <select id="movement-filter"><option value="">Todos los productos</option></select>
+            </label>
+            <button class="button" id="refresh-movements" type="button">Actualizar lista</button>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Motivo</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="movements-table"></tbody>
+        </table>
+    </div>
+</section>

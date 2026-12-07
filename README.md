@@ -17,4 +17,8 @@ python -m http.server 5500 --bind 127.0.0.1
 
 Abre <http://127.0.0.1:5500> en el navegador. No abras `index.html` directamente como archivo, porque el navegador bloquearia las llamadas a la API.
 
-Para usar otro backend, actualiza `apiBaseUrl` en `config.js`. El backend debe permitir el origen donde se sirve esta interfaz mediante `app.cors.allowed-origins`.
+Cada seccion vive en su propio fragmento HTML dentro de `pages/`; los modulos `js/` separan autenticacion, acceso a API y presentacion. Los estilos estan en `styles/main.css`.
+
+El inicio de sesion usa cookies de sesion HttpOnly y proteccion CSRF; no guarda contrasenas ni tokens en el navegador. Para usar otro backend, actualiza `apiBaseUrl` y `authBaseUrl` en `config.js`. El backend debe permitir el origen del frontend en `app.cors.allowed-origins`.
+
+Los usuarios autenticados pueden consultar, insertar, actualizar y eliminar registros de productos, clientes y movimientos. Las operaciones de escritura requieren CSRF. Registrar, actualizar o eliminar movimientos ajusta el stock. El backend debe estar iniciado y las contrasenas existentes de `usuarios.pclave` deben migrarse a BCrypt antes de permitir el inicio de sesion.
