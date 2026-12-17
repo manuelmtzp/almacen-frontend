@@ -1,8 +1,8 @@
 # Almacen Frontend (React)
 
-Recreación en React del frontend original de control de almacén. Mantiene el
-inicio de sesión, las cookies de sesión, la protección CSRF y las operaciones
-de productos, clientes, direcciones y movimientos contra la API REST existente.
+Recreación en React del frontend original de control de almacén. Permite
+consultar productos, clientes, direcciones y movimientos sin iniciar sesión;
+las operaciones de escritura requieren una sesión autenticada y protección CSRF.
 
 ## Requisitos
 
@@ -16,13 +16,15 @@ npm install
 npm run dev
 ```
 
-Abre la URL que muestra Vite (por defecto, <http://localhost:5173>). El backend
-debe permitir el origen del frontend en su configuración CORS.
+Abre la URL que muestra Vite (por defecto, <http://127.0.0.1:5173>). En modo
+anónimo se pueden consultar los datos; pulsa **LOGIN** para habilitar las
+operaciones de escritura.
 
 En desarrollo, Vite envía `/almacen/*` al backend en
-`http://127.0.0.1:8085`, evitando CORS y sin requerir cambios en Spring. Para
-otros entornos, crea `.env.local` a partir de `.env.example` y asigna las URLs
-absolutas en `VITE_API_BASE_URL` y `VITE_AUTH_BASE_URL`.
+`http://127.0.0.1:8086`, evitando CORS. Para otros entornos, crea `.env.local`
+a partir de `.env.example`, asigna las URLs absolutas en `VITE_API_BASE_URL` y
+`VITE_AUTH_BASE_URL`, y permite el origen del frontend en la configuración CORS
+del backend.
 
 ## Comandos
 

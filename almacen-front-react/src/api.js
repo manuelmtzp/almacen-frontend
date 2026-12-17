@@ -2,12 +2,12 @@ const apiBaseUrl =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.DEV
     ? "/almacen/api"
-    : "http://127.0.0.1:8085/almacen/api");
+    : "http://127.0.0.1:8086/almacen/api");
 const authBaseUrl =
   import.meta.env.VITE_AUTH_BASE_URL ||
   (import.meta.env.DEV
     ? "/almacen/auth"
-    : "http://127.0.0.1:8085/almacen/auth");
+    : "http://127.0.0.1:8086/almacen/auth");
 
 export class ApiError extends Error {
   constructor(status, message) {

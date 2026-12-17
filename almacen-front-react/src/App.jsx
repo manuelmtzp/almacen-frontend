@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, getCurrentUser, signOut } from "./api.js";
 import ClientsPage from "./pages/ClientsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -16,12 +16,13 @@ function App() {
   const [view, setView] = useState(() => window.location.hash.slice(1));
   const [notice, setNotice] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const loginDialog = useRef(null);
   const authenticated = user !== null;
-  const activeView = authenticated
-    ? sections.some((section) => section.id === view)
-      ? view
-      : "productos"
-    : "login";
+  const canWrite = authenticated && !checkingSession;
+  const activeView = sections.some((section) => section.id === view)
+    ? view
+    : "productos";
 
   useEffect(() => {
     let active = true;
@@ -46,10 +47,9 @@ function App() {
     const handleHashChange = () => setView(window.location.hash.slice(1));
     const handleAuthExpired = () => {
       setUser(null);
-      setView("login");
-      window.location.hash = "login";
       setNotice({
-        message: "La sesión expiró. Inicia sesión nuevamente.",
+        message:
+          "La sesión expiró. Puedes seguir consultando; inicia sesión para modificar datos.",
         type: "error",
       });
     };
@@ -63,6 +63,13 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const dialog = loginDialog.current;
+    if (!dialog) return;
+    if (loginOpen && !dialog.open) dialog.showModal();
+    else if (!loginOpen && dialog.open) dialog.close();
+  }, [loginOpen]);
+
   function navigate(nextView) {
     setNotice(null);
     window.location.hash = nextView;
@@ -73,7 +80,10 @@ function App() {
     try {
       await signOut();
       setUser(null);
-      navigate("login");
+      setNotice({
+        message: "Sesión cerrada. Puedes continuar consultando la información.",
+        type: "success",
+      });
     } catch (error) {
       setNotice({
         message: `No se pudo cerrar la sesión: ${error.message}`,
@@ -84,7 +94,11 @@ function App() {
 
   function handleLogin(currentUser) {
     setUser(currentUser);
-    navigate("productos");
+    setLoginOpen(false);
+    setNotice({
+      message: "Sesión iniciada. Ya puedes modificar la información.",
+      type: "success",
+    });
   }
 
   return (
@@ -108,9 +122,10 @@ function App() {
             ) : (
               <button
                 className="button button-light"
-                onClick={() => navigate("login")}
+                onClick={() => setLoginOpen(true)}
+                type="button"
               >
-                Iniciar sesión
+                LOGIN
               </button>
             )}
           </div>
@@ -118,24 +133,23 @@ function App() {
       </header>
 
       <main>
-        {authenticated && (
-          <nav className="tabs" aria-label="Secciones">
-            {sections.map((section) => (
-              <a
-                key={section.id}
-                className="tab"
-                href={`#${section.id}`}
-                aria-current={activeView === section.id ? "page" : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-                  navigate(section.id);
-                }}
-              >
-                {section.label}
-              </a>
-            ))}
-          </nav>
-        )}
+        <nav className="tabs" aria-label="Secciones">
+          {sections.map((section) => (
+            <a
+              key={section.id}
+              className="tab"
+              href={`#${section.id}`}
+              aria-current={activeView === section.id ? "page" : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                navigate(section.id);
+              }}
+            >
+              {section.label}
+            </a>
+          ))}
+          {!canWrite && <span className="mode-indicator">Modo de consulta</span>}
+        </nav>
 
         {notice && (
           <div className={`notice ${notice.type}`} role="status" aria-live="polite">
@@ -143,20 +157,42 @@ function App() {
           </div>
         )}
 
-        {checkingSession ? (
-          <section className="card" role="status">
-            Comprobando sesión…
-          </section>
-        ) : activeView === "login" ? (
-          <LoginPage onLogin={handleLogin} />
-        ) : activeView === "clientes" ? (
-          <ClientsPage setNotice={setNotice} />
+        {activeView === "clientes" ? (
+          <ClientsPage canWrite={canWrite} setNotice={setNotice} />
         ) : activeView === "movimientos" ? (
-          <MovementsPage setNotice={setNotice} />
+          <MovementsPage canWrite={canWrite} setNotice={setNotice} />
         ) : (
-          <ProductsPage setNotice={setNotice} />
+          <ProductsPage canWrite={canWrite} setNotice={setNotice} />
         )}
       </main>
+
+      <dialog
+        aria-labelledby="login-dialog-title"
+        className="login-dialog"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setLoginOpen(false);
+        }}
+        onClose={() => setLoginOpen(false)}
+        ref={loginDialog}
+      >
+        <div className="dialog-heading">
+          <h2 id="login-dialog-title">Iniciar sesión</h2>
+          <button
+            aria-label="Cerrar diálogo"
+            className="dialog-close"
+            onClick={() => setLoginOpen(false)}
+            type="button"
+          >
+            ×
+          </button>
+        </div>
+        {loginOpen && (
+          <LoginPage
+            onCancel={() => setLoginOpen(false)}
+            onLogin={handleLogin}
+          />
+        )}
+      </dialog>
     </>
   );
 }

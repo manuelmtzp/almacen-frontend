@@ -8,7 +8,7 @@ const emptyMovement = {
   motivo: "",
 };
 
-function MovementsPage({ setNotice }) {
+function MovementsPage({ setNotice, canWrite }) {
   const [products, setProducts] = useState([]);
   const [movements, setMovements] = useState([]);
   const [form, setForm] = useState(emptyMovement);
@@ -17,6 +17,7 @@ function MovementsPage({ setNotice }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const columnCount = canWrite ? 7 : 6;
 
   const loadMovements = useCallback(async () => {
     try {
@@ -132,90 +133,92 @@ function MovementsPage({ setNotice }) {
 
   return (
     <>
-      <section className="card">
-        <h2>
-          {editingId === null
-            ? "Registrar movimiento"
-            : `Editar movimiento #${editingId}`}
-        </h2>
-        <form onSubmit={handleSubmit}>
-          <div className="form-grid">
-            <label>
-              Producto
-              <select
-                disabled={products.length === 0}
-                required
-                value={form.productoId}
-                onChange={(event) =>
-                  setForm({ ...form, productoId: event.target.value })
-                }
+      {canWrite && (
+        <section className="card">
+          <h2>
+            {editingId === null
+              ? "Registrar movimiento"
+              : `Editar movimiento #${editingId}`}
+          </h2>
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
+              <label>
+                Producto
+                <select
+                  disabled={products.length === 0}
+                  required
+                  value={form.productoId}
+                  onChange={(event) =>
+                    setForm({ ...form, productoId: event.target.value })
+                  }
+                >
+                  <option value="">Selecciona un producto</option>
+                  {products.map((product) => (
+                    <option key={product.id} value={product.id}>
+                      {product.nombre} ({product.sku})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Tipo
+                <select
+                  required
+                  value={form.tipo}
+                  onChange={(event) => setForm({ ...form, tipo: event.target.value })}
+                >
+                  <option value="ENTRADA">Entrada</option>
+                  <option value="SALIDA">Salida</option>
+                </select>
+              </label>
+              <label>
+                Cantidad
+                <input
+                  min="1"
+                  required
+                  step="1"
+                  type="number"
+                  value={form.cantidad}
+                  onChange={(event) =>
+                    setForm({ ...form, cantidad: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Motivo
+                <input
+                  maxLength={255}
+                  value={form.motivo}
+                  onChange={(event) =>
+                    setForm({ ...form, motivo: event.target.value })
+                  }
+                />
+              </label>
+            </div>
+            <p className="muted">
+              Al registrar o actualizar un movimiento, el stock se ajusta automáticamente.
+            </p>
+            <div className="actions">
+              <button
+                className="button primary"
+                disabled={saving || products.length === 0}
+                type="submit"
               >
-                <option value="">Selecciona un producto</option>
-                {products.map((product) => (
-                  <option key={product.id} value={product.id}>
-                    {product.nombre} ({product.sku})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Tipo
-              <select
-                required
-                value={form.tipo}
-                onChange={(event) => setForm({ ...form, tipo: event.target.value })}
-              >
-                <option value="ENTRADA">Entrada</option>
-                <option value="SALIDA">Salida</option>
-              </select>
-            </label>
-            <label>
-              Cantidad
-              <input
-                min="1"
-                required
-                step="1"
-                type="number"
-                value={form.cantidad}
-                onChange={(event) =>
-                  setForm({ ...form, cantidad: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              Motivo
-              <input
-                maxLength={255}
-                value={form.motivo}
-                onChange={(event) =>
-                  setForm({ ...form, motivo: event.target.value })
-                }
-              />
-            </label>
-          </div>
-          <p className="muted">
-            Al registrar o actualizar un movimiento, el stock se ajusta automáticamente.
-          </p>
-          <div className="actions">
-            <button
-              className="button primary"
-              disabled={saving || products.length === 0}
-              type="submit"
-            >
-              {saving
-                ? "Guardando…"
-                : editingId === null
-                  ? "Guardar movimiento"
-                  : "Actualizar movimiento"}
-            </button>
-            {editingId !== null && (
-              <button className="button" onClick={resetForm} type="button">
-                Cancelar edición
+                {saving
+                  ? "Guardando…"
+                  : editingId === null
+                    ? "Guardar movimiento"
+                    : "Actualizar movimiento"}
               </button>
-            )}
-          </div>
-        </form>
-      </section>
+              {editingId !== null && (
+                <button className="button" onClick={resetForm} type="button">
+                  Cancelar edición
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
+      )}
 
       <section className="card">
         <div className="toolbar movement-toolbar">
@@ -255,14 +258,20 @@ function MovementsPage({ setNotice }) {
                 <th>Tipo</th>
                 <th>Cantidad</th>
                 <th>Motivo</th>
-                <th>Acciones</th>
+                {canWrite && <th>Acciones</th>}
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <EmptyRow columns={7} message="Cargando movimientos…" />
+                <EmptyRow
+                  columns={columnCount}
+                  message="Cargando movimientos…"
+                />
               ) : visibleMovements.length === 0 ? (
-                <EmptyRow columns={7} message="No hay movimientos para mostrar." />
+                <EmptyRow
+                  columns={columnCount}
+                  message="No hay movimientos para mostrar."
+                />
               ) : (
                 visibleMovements.map((movement) => (
                   <tr key={movement.id}>
@@ -283,23 +292,25 @@ function MovementsPage({ setNotice }) {
                     </td>
                     <td>{movement.cantidad}</td>
                     <td>{movement.motivo || "—"}</td>
-                    <td className="actions-cell">
-                      <button
-                        className="button small"
-                        onClick={() => editMovement(movement)}
-                        type="button"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        className="button small danger"
-                        disabled={deletingId === movement.id}
-                        onClick={() => deleteMovement(movement)}
-                        type="button"
-                      >
-                        Eliminar
-                      </button>
-                    </td>
+                    {canWrite && (
+                      <td className="actions-cell">
+                        <button
+                          className="button small"
+                          onClick={() => editMovement(movement)}
+                          type="button"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          className="button small danger"
+                          disabled={deletingId === movement.id}
+                          onClick={() => deleteMovement(movement)}
+                          type="button"
+                        >
+                          Eliminar
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

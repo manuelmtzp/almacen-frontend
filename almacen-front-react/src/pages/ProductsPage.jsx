@@ -9,13 +9,14 @@ const emptyProduct = {
   ubicacion: "",
 };
 
-function ProductsPage({ setNotice }) {
+function ProductsPage({ setNotice, canWrite }) {
   const [products, setProducts] = useState([]);
   const [form, setForm] = useState(emptyProduct);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const columnCount = canWrite ? 7 : 6;
 
   const loadProducts = useCallback(async () => {
     try {
@@ -113,80 +114,82 @@ function ProductsPage({ setNotice }) {
 
   return (
     <>
-      <section className="card">
-        <h2>{editingId === null ? "Nuevo producto" : `Editar producto #${editingId}`}</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="form-grid">
-            <label>
-              Nombre
-              <input
-                maxLength={200}
-                required
-                value={form.nombre}
-                onChange={(event) =>
-                  setForm({ ...form, nombre: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              SKU
-              <input
-                maxLength={50}
-                required
-                value={form.sku}
-                onChange={(event) => setForm({ ...form, sku: event.target.value })}
-              />
-            </label>
-            <label>
-              Categoría
-              <input
-                maxLength={100}
-                value={form.categoria}
-                onChange={(event) =>
-                  setForm({ ...form, categoria: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              Cantidad inicial
-              <input
-                min="0"
-                required
-                step="1"
-                type="number"
-                value={form.cantidad}
-                onChange={(event) =>
-                  setForm({ ...form, cantidad: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              Ubicación
-              <input
-                maxLength={50}
-                value={form.ubicacion}
-                onChange={(event) =>
-                  setForm({ ...form, ubicacion: event.target.value })
-                }
-              />
-            </label>
-          </div>
-          <div className="actions">
-            <button className="button primary" disabled={saving} type="submit">
-              {saving
-                ? "Guardando…"
-                : editingId === null
-                  ? "Guardar producto"
-                  : "Actualizar producto"}
-            </button>
-            {editingId !== null && (
-              <button className="button" onClick={resetForm} type="button">
-                Cancelar edición
+      {canWrite && (
+        <section className="card">
+          <h2>{editingId === null ? "Nuevo producto" : `Editar producto #${editingId}`}</h2>
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
+              <label>
+                Nombre
+                <input
+                  maxLength={200}
+                  required
+                  value={form.nombre}
+                  onChange={(event) =>
+                    setForm({ ...form, nombre: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                SKU
+                <input
+                  maxLength={50}
+                  required
+                  value={form.sku}
+                  onChange={(event) => setForm({ ...form, sku: event.target.value })}
+                />
+              </label>
+              <label>
+                Categoría
+                <input
+                  maxLength={100}
+                  value={form.categoria}
+                  onChange={(event) =>
+                    setForm({ ...form, categoria: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Cantidad inicial
+                <input
+                  min="0"
+                  required
+                  step="1"
+                  type="number"
+                  value={form.cantidad}
+                  onChange={(event) =>
+                    setForm({ ...form, cantidad: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Ubicación
+                <input
+                  maxLength={50}
+                  value={form.ubicacion}
+                  onChange={(event) =>
+                    setForm({ ...form, ubicacion: event.target.value })
+                  }
+                />
+              </label>
+            </div>
+            <div className="actions">
+              <button className="button primary" disabled={saving} type="submit">
+                {saving
+                  ? "Guardando…"
+                  : editingId === null
+                    ? "Guardar producto"
+                    : "Actualizar producto"}
               </button>
-            )}
-          </div>
-        </form>
-      </section>
+              {editingId !== null && (
+                <button className="button" onClick={resetForm} type="button">
+                  Cancelar edición
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
+      )}
 
       <section className="card">
         <div className="toolbar">
@@ -210,14 +213,17 @@ function ProductsPage({ setNotice }) {
                 <th>Categoría</th>
                 <th>Stock</th>
                 <th>Ubicación</th>
-                <th>Acciones</th>
+                {canWrite && <th>Acciones</th>}
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <EmptyRow columns={7} message="Cargando productos…" />
+                <EmptyRow columns={columnCount} message="Cargando productos…" />
               ) : products.length === 0 ? (
-                <EmptyRow columns={7} message="No hay productos registrados." />
+                <EmptyRow
+                  columns={columnCount}
+                  message="No hay productos registrados."
+                />
               ) : (
                 products.map((product) => (
                   <tr key={product.id}>
@@ -227,23 +233,25 @@ function ProductsPage({ setNotice }) {
                     <td>{product.categoria || "—"}</td>
                     <td>{product.cantidad}</td>
                     <td>{product.ubicacion || "—"}</td>
-                    <td className="actions-cell">
-                      <button
-                        className="button small"
-                        onClick={() => editProduct(product)}
-                        type="button"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        className="button small danger"
-                        disabled={deletingId === product.id}
-                        onClick={() => deleteProduct(product)}
-                        type="button"
-                      >
-                        Eliminar
-                      </button>
-                    </td>
+                    {canWrite && (
+                      <td className="actions-cell">
+                        <button
+                          className="button small"
+                          onClick={() => editProduct(product)}
+                          type="button"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          className="button small danger"
+                          disabled={deletingId === product.id}
+                          onClick={() => deleteProduct(product)}
+                          type="button"
+                        >
+                          Eliminar
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

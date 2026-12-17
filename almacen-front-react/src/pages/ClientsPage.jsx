@@ -12,7 +12,7 @@ const emptyAddress = {
   principal: "",
 };
 
-function ClientsPage({ setNotice }) {
+function ClientsPage({ setNotice, canWrite }) {
   const [clients, setClients] = useState([]);
   const [relations, setRelations] = useState([]);
   const [form, setForm] = useState(emptyClient);
@@ -26,6 +26,7 @@ function ClientsPage({ setNotice }) {
   const [saving, setSaving] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const clientColumnCount = canWrite ? 8 : 7;
 
   const loadClients = useCallback(async () => {
     try {
@@ -239,72 +240,74 @@ function ClientsPage({ setNotice }) {
 
   return (
     <>
-      <section className="card">
-        <h2>{editingId === null ? "Nuevo cliente" : `Editar cliente #${editingId}`}</h2>
-        <form onSubmit={handleClientSubmit}>
-          <div className="form-grid">
-            <label>
-              Nombre
-              <input
-                maxLength={200}
-                required
-                value={form.nombre}
-                onChange={(event) =>
-                  setForm({ ...form, nombre: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              Alias
-              <input
-                maxLength={50}
-                required
-                value={form.aliasName}
-                onChange={(event) =>
-                  setForm({ ...form, aliasName: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              RFC
-              <input
-                maxLength={17}
-                required
-                value={form.rfc}
-                onChange={(event) => setForm({ ...form, rfc: event.target.value })}
-              />
-            </label>
-          </div>
-          <p className="muted">Editar el cliente conserva las direcciones asociadas.</p>
-          <div className="actions">
-            <button className="button primary" disabled={saving} type="submit">
-              {saving
-                ? "Guardando…"
-                : editingId === null
-                  ? "Guardar cliente"
-                  : "Actualizar cliente"}
-            </button>
-            {editingId !== null && (
-              <>
-                <button className="button" onClick={resetClientForm} type="button">
-                  Cancelar edición
-                </button>
-                <button
-                  className="button"
-                  onClick={() => {
-                    if (currentClient) openAddressEditor(currentClient);
-                  }}
-                  type="button"
-                >
-                  Editar direcciones
-                </button>
-              </>
-            )}
-          </div>
-        </form>
-      </section>
+      {canWrite && (
+        <section className="card">
+          <h2>{editingId === null ? "Nuevo cliente" : `Editar cliente #${editingId}`}</h2>
+          <form onSubmit={handleClientSubmit}>
+            <div className="form-grid">
+              <label>
+                Nombre
+                <input
+                  maxLength={200}
+                  required
+                  value={form.nombre}
+                  onChange={(event) =>
+                    setForm({ ...form, nombre: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Alias
+                <input
+                  maxLength={50}
+                  required
+                  value={form.aliasName}
+                  onChange={(event) =>
+                    setForm({ ...form, aliasName: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                RFC
+                <input
+                  maxLength={17}
+                  required
+                  value={form.rfc}
+                  onChange={(event) => setForm({ ...form, rfc: event.target.value })}
+                />
+              </label>
+            </div>
+            <p className="muted">Editar el cliente conserva las direcciones asociadas.</p>
+            <div className="actions">
+              <button className="button primary" disabled={saving} type="submit">
+                {saving
+                  ? "Guardando…"
+                  : editingId === null
+                    ? "Guardar cliente"
+                    : "Actualizar cliente"}
+              </button>
+              {editingId !== null && (
+                <>
+                  <button className="button" onClick={resetClientForm} type="button">
+                    Cancelar edición
+                  </button>
+                  <button
+                    className="button"
+                    onClick={() => {
+                      if (currentClient) openAddressEditor(currentClient);
+                    }}
+                    type="button"
+                  >
+                    Editar direcciones
+                  </button>
+                </>
+              )}
+            </div>
+          </form>
+        </section>
+      )}
 
-      {addressEditorOpen && currentClient && (
+      {canWrite && addressEditorOpen && currentClient && (
         <section className="card" id="address-editor">
           <h2>Direcciones de {currentClient.nombre}</h2>
           <p className="muted">
@@ -402,7 +405,7 @@ function ClientsPage({ setNotice }) {
                   <th>Estado</th>
                   <th>País</th>
                   <th>Código</th>
-                  <th>Acciones</th>
+                  {canWrite && <th>Acciones</th>}
                 </tr>
               </thead>
               <tbody>
@@ -473,9 +476,15 @@ function ClientsPage({ setNotice }) {
             </thead>
             <tbody>
               {loading ? (
-                <EmptyRow columns={8} message="Cargando clientes…" />
+                <EmptyRow
+                  columns={clientColumnCount}
+                  message="Cargando clientes…"
+                />
               ) : clients.length === 0 ? (
-                <EmptyRow columns={8} message="No hay clientes registrados." />
+                <EmptyRow
+                  columns={clientColumnCount}
+                  message="No hay clientes registrados."
+                />
               ) : (
                 clients.map((client) => {
                   const clientAddresses = relations
@@ -498,23 +507,25 @@ function ClientsPage({ setNotice }) {
                       <td>{clientAddresses || "Sin dirección"}</td>
                       <td>{formatDate(client.fechaAlta)}</td>
                       <td>{client.activo ? "Sí" : "No"}</td>
-                      <td className="actions-cell">
-                        <button
-                          className="button small"
-                          onClick={() => editClient(client)}
-                          type="button"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          className="button small danger"
-                          disabled={deletingId === client.id}
-                          onClick={() => deleteClient(client)}
-                          type="button"
-                        >
-                          Eliminar
-                        </button>
-                      </td>
+                      {canWrite && (
+                        <td className="actions-cell">
+                          <button
+                            className="button small"
+                            onClick={() => editClient(client)}
+                            type="button"
+                          >
+                            Editar
+                          </button>
+                          <button
+                            className="button small danger"
+                            disabled={deletingId === client.id}
+                            onClick={() => deleteClient(client)}
+                            type="button"
+                          >
+                            Eliminar
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   );
                 })
