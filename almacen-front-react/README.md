@@ -13,7 +13,9 @@ las operaciones de escritura requieren una sesión autenticada y protección CSR
 
 ```powershell
 npm install
-npm run dev
+npm run dev           este  codigo levanta el puerto 5173 si no levanta
+                      por bloqueo hay que substituir por otro como...
+npm run dev -- --port 3000
 ```
 
 Abre la URL que muestra Vite (por defecto, <http://127.0.0.1:5173>). En modo
